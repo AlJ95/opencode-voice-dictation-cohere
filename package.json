@@ -1,0 +1,71 @@
+{
+  "name": "opencode-voice-dictation-cohere",
+  "version": "0.25.1-cohere.0",
+  "description": "OpenCode voice dictation with Cohere Transcribe 2 Nano BF16 support",
+  "license": "MIT",
+  "author": "Fran Carlos <francarlos803@gmail.com>",
+  "homepage": "https://github.com/AlJ95/opencode-voice-dictation-cohere#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlJ95/opencode-voice-dictation-cohere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AlJ95/opencode-voice-dictation-cohere/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui",
+    "terminal",
+    "voice",
+    "dictation",
+    "speech-to-text",
+    "text-to-speech",
+    "windows",
+    "linux",
+    "whisper.cpp",
+    "cohere",
+    "bf16",
+    "offline"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gui-experimental": "./gui/plugin.toml",
+    "./rpc": "./src/rpc.ts",
+    "./tui": "./src/tui.ts"
+  },
+  "files": [
+    "src",
+    "gui",
+    "README.md",
+    "COHERE.md",
+    "NOTICE",
+    "requirements-cohere.txt",
+    "LICENSE",
+    "docs"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "^2.6.1",
+    "msedge-tts": "^2.1.1",
+    "transcribe-cpp": "^0.5.2"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.1",
+    "@opentui/solid": ">=0.8.1",
+    "solid-js": ">=1.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@opentui/core": "^0.8.1",
+    "@opentui/solid": "^0.8.1",
+    "@types/node": "^24.0.0",
+    "solid-js": "^1.9.17",
+    "typescript": "^5.9.0"
+  }
+}

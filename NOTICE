@@ -1,0 +1,22 @@
+opencode-voice-dictation-cohere
+
+This is a modified fork of:
+  opencode-voice-dictation
+  https://github.com/evious/opencode-voice-dictation
+
+Original code:
+  Copyright (c) 2026 Fran Carlos
+  MIT License — see LICENSE for the complete notice and permission terms.
+
+The original MIT license and copyright notice must be retained in copies
+and substantial portions of the software. Fork modifications are provided
+under the same MIT License.
+
+Cohere Transcribe 2 Nano:
+  https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+  Model license: Apache-2.0
+
+The Cohere model weights are not included in this repository. They are
+downloaded from Hugging Face at runtime. Third-party dependencies retain
+their respective licenses; dependency source and binaries are not bundled
+in this repository.
