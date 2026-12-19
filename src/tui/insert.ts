@@ -230,12 +230,36 @@ function none(message: string): InsertResult {
 }
 
 /**
+ * OpenCode V2 has no public prompt-append method. When a prompt is focused,
+ * OpenTUI can still deliver a paste to it. This is a compatibility fallback,
+ * not a stable public API; feature detection keeps older/newer hosts safe.
+ */
+function appendThroughRenderer(context: Plugin.Context, text: string): boolean {
+  const renderer = context.renderer as unknown as {
+    currentFocusedRenderable?: { handlePaste?: unknown } | null
+    keyInput?: { processPaste?: (bytes: Uint8Array) => void }
+  } | undefined
+  const focused = renderer?.currentFocusedRenderable
+  const keyInput = renderer?.keyInput
+  if (!focused || typeof focused.handlePaste !== "function" || typeof keyInput?.processPaste !== "function") {
+    return false
+  }
+
+  try {
+    keyInput.processPaste(new TextEncoder().encode(text))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
  * Inserts dictated text into the TUI prompt.
  *
  * V2 does not expose a documented prompt-append API, so it first tries the V1
- * compatible `client.tui.appendPrompt` when present. On Windows it falls back to
- * the clipboard and SendKeys; on Linux to xdotool/X11, wtype/Wayland, or the
- * Windows clipboard when running inside WSL.
+ * compatible `client.tui.appendPrompt` when present, then the focused prompt's
+ * OpenTUI paste handler. On Windows it falls back to the clipboard and SendKeys;
+ * on Linux to xdotool/X11, wtype/Wayland, or the Windows clipboard inside WSL.
  */
 export async function insertIntoPrompt(
   context: Plugin.Context,
@@ -254,8 +278,12 @@ export async function insertIntoPrompt(
       const result = await client.tui.appendPrompt({ body: { text } })
       if (result !== false) return { ok: true, method: "append", message: "" }
     } catch {
-      // Fall through to the platform-specific path.
+      // Fall through to the renderer and platform-specific paths.
     }
+  }
+
+  if ((mode === "auto" || mode === "append") && appendThroughRenderer(context, text)) {
+    return { ok: true, method: "append", message: "" }
   }
 
   if (mode === "append") return none("The TUI prompt cannot accept text directly.")
