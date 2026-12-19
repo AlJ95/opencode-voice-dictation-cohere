@@ -83,7 +83,7 @@ improvement.
 
 > The TUI is currently Windows/Linux-only. macOS support is Desktop-only for now.
 
-Open `/ajustes-voz` → **Motor de dictado** → `Nemotron Streaming (local)` and
+Open `/ajustes-voz` → **Dictation engine** → `Nemotron Streaming (local)` and
 install the model there if needed.
 
 ## Configuration
@@ -112,7 +112,7 @@ Initial values in `opencode.jsonc`:
 | “runtime unavailable” | The native `transcribe-cpp` package did not load. Reinstall the plugin and check the OpenCode server log. **For a local checkout, run `npm install` in the plugin folder.** On Windows, install the VC++ 2015–2022 Redistributable. |
 | It uses CPU instead of the GPU | The Vulkan driver/loader is missing. Update the GPU driver. CPU still works. |
 | The first transcription is slow | The model is loading. Later runs are faster. |
-| No text appears | Check the microphone level and `ffmpeg`. In the TUI, run `/ajustes-voz` → **Comprobar Nemotron**. |
+| No text appears | Check the microphone level and `ffmpeg`. In the TUI, run `/ajustes-voz` → **Check Nemotron**. |
 | Out of memory | Use `Q4_K_M` or `Q5_K_M` instead of `Q8_0`. |
 | Windows blocks the native library | Allow the OpenCode plugin folder in antivirus/SmartScreen if you trust the package. |
 

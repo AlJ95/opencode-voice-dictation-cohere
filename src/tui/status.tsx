@@ -56,7 +56,7 @@ export function createStatusController(context: Plugin.Context, actions: StatusA
     const t = (source: string) => tuiTranslate(state.locale, source)
 
     const dictateLabel =
-      current === "recording" ? t("⏺ Parar") : current === "transcribing" ? t("⏳ Transcribiendo…") : t("🎤 Dictar")
+      current === "recording" ? t("⏺ Stop") : current === "transcribing" ? t("⏳ Transcribing…") : t("🎤 Dictate")
 
     return (
       <box flexDirection="row" gap={1}>
@@ -79,7 +79,7 @@ export function createStatusController(context: Plugin.Context, actions: StatusA
             if (!busy) void actions.read()
           }}
         >
-          <text fg={context.theme.text.base}>{reading ? t("⏹ Detener") : t("🔊 Leer")}</text>
+          <text fg={context.theme.text.base}>{reading ? t("⏹ Stop") : t("🔊 Read")}</text>
         </box>
         {reading ? (
           <>
@@ -90,7 +90,7 @@ export function createStatusController(context: Plugin.Context, actions: StatusA
               backgroundColor={context.theme.background.raised.base}
               onMouseDown={() => actions.pause()}
             >
-              <text fg={context.theme.text.base}>{current === "paused" ? t("▶ Reanudar") : t("⏸ Pausar")}</text>
+              <text fg={context.theme.text.base}>{current === "paused" ? t("▶ Resume") : t("⏸ Pause")}</text>
             </box>
           </>
         ) : null}

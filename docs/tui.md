@@ -125,12 +125,12 @@ the engine, model, and ffmpeg from `/ajustes-voz`.
 ### Windows
 
 - **Win+H**: works without downloads. `/dictado` opens Windows Voice Typing.
-- **whisper.cpp**: open `/ajustes-voz` → **Motor de dictado** →
+- **whisper.cpp**: open `/ajustes-voz` → **Dictation engine** →
   `whisper.cpp (local)`. Then:
-  1. Open **Instalar ffmpeg** if it is missing.
-  2. Choose the microphone in **Micrófono**.
-  3. Open **Instalar whisper.cpp** and wait for the download.
-  4. Press **Comprobar whisper.cpp**.
+  1. Open **Install ffmpeg** if it is missing.
+  2. Choose the microphone in **Microphone**.
+  3. Open **Install whisper.cpp** and wait for the download.
+  4. Press **Check whisper.cpp**.
 
 `base-q5_1` and `small-q5_1` are fastest; `medium-q5_0` and
 `large-v3-turbo-q5_0` improve accuracy but need more CPU and memory. Threads
@@ -141,7 +141,7 @@ The first `/dictado` also offers to download the engine when it is missing.
 ### Linux
 
 - `whisper.cpp` is the local engine.
-- Open `/ajustes-voz` and use **Instalar whisper.cpp** and **Instalar ffmpeg** if
+- Open `/ajustes-voz` and use **Install whisper.cpp** and **Install ffmpeg** if
   they are missing.
 - The first `/dictado` offers to download what is missing.
 
@@ -150,9 +150,9 @@ The first download needs internet. Binaries come from the official
 
 ### Nemotron Streaming
 
-- Open `/ajustes-voz` → **Motor de dictado** → `Nemotron Streaming (local)`.
-- Choose **Modelo Nemotron** (`q8_0`, `q5_k_m`, `q4_k_m`).
-- Use **Instalar Nemotron** to download the GGUF model.
+- Open `/ajustes-voz` → **Dictation engine** → `Nemotron Streaming (local)`.
+- Choose **Nemotron model** (`q8_0`, `q5_k_m`, `q4_k_m`).
+- Use **Install Nemotron** to download the GGUF model.
 - Install ffmpeg if it is missing.
 - The TUI transcribes in batch: records, stops, then inserts the text.
 
@@ -225,11 +225,11 @@ After the first multi-line dictation, the plugin shows a reminder.
 
 ### Windows with whisper.cpp
 
-1. Select `whisper.cpp (local)` in **Motor de dictado**.
+1. Select `whisper.cpp (local)` in **Dictation engine**.
 2. `/dictado` checks `whisperCppStatus`: engine, model, and `ffmpeg`.
    - If something is missing, it offers to download/install it.
 3. It lists DirectShow microphones with `ffmpeg` and uses the one selected in
-   **Micrófono**, or the first available one.
+   **Microphone**, or the first available one.
 4. It records mono 16 kHz WAV with `ffmpeg -f dshow`, limited by `maxSeconds`.
 5. A second press of `/dictado` stops recording and calls
    `whisperCppTranscribe`.
@@ -357,7 +357,7 @@ to test transcription.
 | The text is copied but not pasted | Paste with `Ctrl+Shift+V` (or `Ctrl+V`, depending on the terminal). Use `insert: "clipboard"` to skip automatic pasting. |
 | `/dictado` says whisper.cpp is not available | The TUI is connected to a server that is not Windows/Linux. |
 | “whisper.cpp is not ready” | Download the engine/model from the TUI or from Desktop Settings. |
-| I installed the plugin and `/dictado` asks for whisper.cpp | The engine is a separate download. Open `/ajustes-voz` → **Instalar whisper.cpp** and **Instalar ffmpeg**. |
+| I installed the plugin and `/dictado` asks for whisper.cpp | The engine is a separate download. Open `/ajustes-voz` → **Install whisper.cpp** and **Install ffmpeg**. |
 | ffmpeg is missing on Windows | The TUI offers `winget install --id Gyan.FFmpeg`. Restart OpenCode if it was just installed. |
 | ffmpeg is missing on Linux | The TUI offers to install it; manually: `sudo apt install -y ffmpeg`. |
 | No microphone appears on Windows | Check that ffmpeg is installed, the microphone is enabled, and the app has permission in Windows Settings → Privacy → Microphone. |

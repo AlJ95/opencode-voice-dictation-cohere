@@ -160,7 +160,7 @@ function createSettings(deps) {
       const devices = await audio.ListInputDevicesAsync()
       state.microphones = (devices || []).map((device, index) => ({
         id: device.id,
-        label: device.name || `Micrófono ${index + 1}`,
+        label: device.name || `Microphone ${index + 1}`,
       }))
     } catch {
       state.microphones = []
@@ -1362,38 +1362,38 @@ function createSettings(deps) {
   }
 
   const entries = () => [
-    { id: "ui-locale", title: t("settings.uiLocale"), keywords: "language idioma interface interfaz português english" },
-    { id: "microphone", title: t("settings.microphone"), keywords: "microphone micrófono input entrada audio" },
-    { id: "microphone-level", title: t("settings.microphone.test"), keywords: "microphone level nivel test" },
-    { id: "engine", title: t("settings.engine"), keywords: "engine motor dictation dictado winh voz" },
-    { id: "winh", title: t("settings.winh"), keywords: "winh windows voice typing dictado" },
+    { id: "ui-locale", title: t("settings.uiLocale"), keywords: "language idioma interface interfaz português english portuguese" },
+    { id: "microphone", title: t("settings.microphone"), keywords: "microphone micrófono input entrada audio device" },
+    { id: "microphone-level", title: t("settings.microphone.test"), keywords: "microphone level nivel test input" },
+    { id: "engine", title: t("settings.engine"), keywords: "engine motor dictation dictado winh voz dictate voice speech" },
+    { id: "winh", title: t("settings.winh"), keywords: "winh windows voice typing dictado dictate dictation" },
     { id: "language", title: t("settings.language"), keywords: "voice language idioma voz" },
     { id: "confidence", title: t("settings.confidence"), keywords: "voice confidence confianza" },
     { id: "terms-global", title: t("terms.settings.global"), keywords: "terms vocabulary glossary vocabulario glosario" },
-    { id: "terms-project-value", title: t("terms.settings.project"), keywords: "terms project glossary vocabulario proyecto" },
-    { id: "test", title: t("settings.test"), keywords: "voice microphone microphone test microfono" },
-    { id: "voice", title: t("speech.voice"), keywords: "read aloud voice voz lectura altavoz" },
-    { id: "tts-engine", title: t("speech.engine"), keywords: "voice engine motor edge neural sistema" },
-    { id: "tts-language", title: t("speech.language"), keywords: "read aloud language idioma lectura" },
-    { id: "whisper-python", title: t("whisper.python"), keywords: "whisper python venv entorno" },
+    { id: "terms-project-value", title: t("terms.settings.project"), keywords: "terms project glossary vocabulario proyecto vocabulary" },
+    { id: "test", title: t("settings.test"), keywords: "voice microphone microphone test microfono check input" },
+    { id: "voice", title: t("speech.voice"), keywords: "read aloud voice voz lectura altavoz reading speaker" },
+    { id: "tts-engine", title: t("speech.engine"), keywords: "voice engine motor edge neural sistema speech system" },
+    { id: "tts-language", title: t("speech.language"), keywords: "read aloud language idioma lectura reading" },
+    { id: "whisper-python", title: t("whisper.python"), keywords: "whisper python venv entorno environment" },
     { id: "whisper-model", title: t("whisper.model"), keywords: "whisper model modelo" },
     { id: "whisper-language", title: t("whisper.language"), keywords: "whisper language idioma" },
     { id: "whisper-test", title: t("whisper.test"), keywords: "whisper check comprobar" },
     { id: "whispercpp-model", title: t("whispercpp.model"), keywords: "whisper.cpp model modelo" },
     { id: "whispercpp-language", title: t("whispercpp.language"), keywords: "whisper.cpp language idioma" },
     { id: "whispercpp-threads", title: t("whispercpp.threads"), keywords: "whisper.cpp threads hilos cpu" },
-    { id: "whispercpp-ffmpeg", title: t("whispercpp.ffmpeg"), keywords: "whisper.cpp ffmpeg audio convertir" },
-    { id: "whispercpp-install", title: t("whispercpp.install"), keywords: "whisper.cpp download descargar instalar" },
+    { id: "whispercpp-ffmpeg", title: t("whispercpp.ffmpeg"), keywords: "whisper.cpp ffmpeg audio convertir convert" },
+    { id: "whispercpp-install", title: t("whispercpp.install"), keywords: "whisper.cpp download descargar instalar install" },
     { id: "whispercpp-test", title: t("whispercpp.test"), keywords: "whisper.cpp check comprobar" },
     { id: "nemotron-model", title: t("nemotron.model"), keywords: "nemotron model modelo" },
     { id: "nemotron-language", title: t("nemotron.language"), keywords: "nemotron language idioma" },
     { id: "nemotron-chunk", title: t("nemotron.chunk"), keywords: "nemotron stream chunk latency" },
-    { id: "nemotron-ffmpeg", title: t("whispercpp.ffmpeg"), keywords: "nemotron ffmpeg audio" },
-    { id: "nemotron-install", title: t("nemotron.install"), keywords: "nemotron download descargar instalar" },
+    { id: "nemotron-ffmpeg", title: t("whispercpp.ffmpeg"), keywords: "nemotron ffmpeg audio convert" },
+    { id: "nemotron-install", title: t("nemotron.install"), keywords: "nemotron download descargar instalar install" },
     { id: "nemotron-test", title: t("nemotron.test"), keywords: "nemotron check comprobar" },
-    { id: "rate", title: t("speech.rate"), keywords: "read aloud speed velocidad lectura" },
+    { id: "rate", title: t("speech.rate"), keywords: "read aloud speed velocidad lectura reading" },
     { id: "skip-code", title: t("speech.skipCode"), keywords: "read aloud code codigo lectura" },
-    { id: "preview", title: t("speech.preview"), keywords: "read aloud test voice probar voz" },
+    { id: "preview", title: t("speech.preview"), keywords: "read aloud test voice probar voz reading speaker" },
   ]
 
   const dispose = () => {

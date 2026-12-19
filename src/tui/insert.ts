@@ -95,10 +95,53 @@ function run(command: string, args: string[], input?: string): Promise<RunResult
       stderr = (stderr + (cause instanceof Error ? cause.message : String(cause))).slice(-2000)
       finish(null)
     })
-    child.once("close", (code) => finish(code))
+    // Clipboard helpers can fork into the background and keep stdio open.
+    // Waiting for close would block until the timeout even after copying.
+    child.once("exit", (code) => finish(code))
 
     if (input !== undefined) child.stdin?.end(input)
     else child.stdin?.end()
+  })
+}
+
+/** Copies text without waiting for a clipboard helper's background process. */
+function runClipboard(command: string, args: string[], input: string): Promise<RunResult> {
+  return new Promise((resolve) => {
+    let child: ChildProcess
+
+    try {
+      child = spawn(command, args, {
+        stdio: ["pipe", "ignore", "ignore"],
+        detached: true,
+        windowsHide: true,
+      })
+    } catch (cause) {
+      resolve({ code: null, stderr: cause instanceof Error ? cause.message : String(cause) })
+      return
+    }
+
+    let stderr = ""
+    let settled = false
+    const finish = (code: number | null) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      child.unref()
+      resolve({ code, stderr: stderr.slice(-2000) })
+    }
+    const timer = setTimeout(() => finish(null), 2000)
+
+    child.once("error", (cause) => {
+      stderr = cause instanceof Error ? cause.message : String(cause)
+      finish(null)
+    })
+    child.once("exit", (code) => finish(code))
+    child.stdin?.once("error", () => finish(null))
+    child.stdin?.end(input, () => {
+      // The helper may stay alive to own the X selection. Input is flushed;
+      // don't wait for that background process to terminate.
+      setTimeout(() => finish(0), 50)
+    })
   })
 }
 
@@ -119,12 +162,12 @@ function powershell(): string | undefined {
 
 async function copyX11(text: string): Promise<boolean> {
   if (commandExists("xclip")) {
-    const result = await run("xclip", ["-selection", "clipboard"], text)
+    const result = await runClipboard("xclip", ["-selection", "clipboard"], text)
     if (result.code === 0) return true
   }
 
   if (commandExists("xsel")) {
-    const result = await run("xsel", ["--clipboard", "--input"], text)
+    const result = await runClipboard("xsel", ["--clipboard", "--input"], text)
     if (result.code === 0) return true
   }
 
@@ -145,7 +188,7 @@ async function pasteX11(): Promise<boolean> {
 
 async function copyWayland(text: string): Promise<boolean> {
   if (!commandExists("wl-copy")) return false
-  const result = await run("wl-copy", [], text)
+  const result = await runClipboard("wl-copy", [], text)
   return result.code === 0
 }
 
@@ -180,10 +223,6 @@ async function pasteWsl(ps: string): Promise<boolean> {
   ])
 
   return result.code === 0
-}
-
-function ascii(text: string): boolean {
-  return /^[\x00-\x7F]*$/.test(text)
 }
 
 function none(message: string): InsertResult {
@@ -294,10 +333,6 @@ export async function insertIntoPrompt(
 
     const hasClipboard = commandExists("xclip") || commandExists("xsel")
     const hasXdotool = commandExists("xdotool")
-
-    if (mode === "auto" && ascii(text) && hasXdotool && (await typeX11(text))) {
-      return { ok: true, method: "type", message: "" }
-    }
 
     if (hasClipboard && (await copyX11(text))) {
       if (mode !== "clipboard" && hasXdotool && (await pasteX11())) {

@@ -147,7 +147,7 @@ plugin can download the engine, model, and ffmpeg from its own settings.
 |---|---|
 | **Windows Desktop** | Win+H works out of the box. For local/offline dictation: **Settings → Voice dictation → Dictation engine → `whisper.cpp` → Install ffmpeg → Download engine → Check**. |
 | **Linux Desktop** | `whisper.cpp` is the default engine. Open **Settings → Voice dictation**, press **Install ffmpeg** if needed, choose a model, press **Download engine**, then **Check**. |
-| **Windows TUI** | Open `/ajustes-voz` → **Motor de dictado** → `whisper.cpp`. Install ffmpeg, choose the microphone, and press **Install whisper.cpp**. Win+H remains the zero-setup option. |
+| **Windows TUI** | Open `/ajustes-voz` → **Dictation engine** → `whisper.cpp`. Install ffmpeg, choose the microphone, and press **Install whisper.cpp**. Win+H remains the zero-setup option. |
 | **Linux TUI** | Open `/ajustes-voz` and check/install whisper.cpp and ffmpeg. The first `/dictado` also offers to download what is missing. |
 | **Nemotron (Desktop/TUI)** | Settings → Voice dictation → `Nemotron Streaming (local)` → **Download engine**. Desktop and TUI transcribe the recording on stop (batch). |
 | **macOS Desktop** | Install `ffmpeg` with `brew install ffmpeg`, grant microphone access, choose `Nemotron Streaming (local)`, and download the model. Apple Silicon uses Metal; Intel uses CPU. |
@@ -623,7 +623,7 @@ that password.
 | ffmpeg is missing or audio conversion fails | Settings → Voice dictation → whisper.cpp → **Install ffmpeg**, or run `sudo apt install -y ffmpeg`. The engine cannot transcribe without ffmpeg. |
 | whisper.cpp fails to start | Check that `ffmpeg` is on `PATH` (`ffmpeg -version`) and that the binary is compatible with your `glibc` (Ubuntu 22.04+). |
 | whisper.cpp is very slow | Use `base-q5_1` or `small-q5_1`; `medium-q5_0` and `large-v3-turbo-q5_0` need more CPU. The first transcription loads the model. |
-| Nemotron says “not installed” | Settings → Voice dictation → **Download engine**, or `/ajustes-voz` → **Instalar Nemotron**. |
+| Nemotron says “not installed” | Settings → Voice dictation → **Download engine**, or `/ajustes-voz` → **Install Nemotron**. |
 | Nemotron runtime does not load | Reinstall the plugin so the native `transcribe-cpp` package resolves. **For a local checkout, run `npm install` in the plugin folder and reload OpenCode.** On Windows install the VC++ 2015–2022 Redistributable. |
 | Nemotron uses CPU instead of the GPU | The Vulkan driver/loader is not available. Update the GPU driver; CPU still works. |
 | Dictation appears as “pasted N lines” or `[Pasted ~N lines]` | This is the TUI's paste summary. Set `"prompt": { "paste": "full" }` in `~/.config/opencode/cli.json` (Windows: `C:\Users\<user>\.config\opencode\cli.json`). It reloads live. |

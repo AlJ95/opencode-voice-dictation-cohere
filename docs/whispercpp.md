@@ -272,8 +272,8 @@ The TUI part supports whisper.cpp on both systems:
 
 ### Windows
 
-- Select **Motor de dictado** → `whisper.cpp (local)` in `/ajustes-voz`.
-- Choose the microphone in `/ajustes-voz` → **Micrófono**.
+- Select **Dictation engine** → `whisper.cpp (local)` in `/ajustes-voz`.
+- Choose the microphone in `/ajustes-voz` → **Microphone**.
 - `/dictado` records with `ffmpeg` and DirectShow and transcribes with
   whisper.cpp.
 - It inserts the text with `appendPrompt` if available, or copies it to the

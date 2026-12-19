@@ -723,7 +723,7 @@ module.exports = plugin.defineWindow((ctx) => {
     get description() {
       return t("command.toggle.description")
     },
-    keywords: "voice dictation microphone speech dictado voz microfono",
+    keywords: "voice dictation microphone speech dictado voz microfono dictate",
     get group() {
       return t("pill.title")
     },
@@ -766,7 +766,7 @@ module.exports = plugin.defineWindow((ctx) => {
     get title() {
       return t("command.configure")
     },
-    keywords: "voice dictation microphone speech dictado voz microfono",
+    keywords: "voice dictation microphone speech dictado voz microfono dictate",
     get group() {
       return t("pill.title")
     },
@@ -779,7 +779,7 @@ module.exports = plugin.defineWindow((ctx) => {
     get title() {
       return t("command.cancel")
     },
-    keywords: "voice dictation cancel microphone dictado cancelar",
+    keywords: "voice dictation cancel microphone dictado cancelar stop",
     get group() {
       return t("pill.title")
     },
@@ -796,7 +796,7 @@ module.exports = plugin.defineWindow((ctx) => {
     get description() {
       return t("command.read.description")
     },
-    keywords: "read aloud speech voice leer voz altavoz lectura",
+    keywords: "read aloud speech voice leer voz altavoz lectura reading speaker",
     get group() {
       return t("pill.title")
     },

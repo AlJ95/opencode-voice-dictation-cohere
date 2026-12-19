@@ -126,7 +126,7 @@ function createRecording(child: ChildProcess, file: string): WindowsRecording {
 
       if (!existsSync(file) || statSync(file).size < MIN_BYTES) {
         rmSync(file, { force: true })
-        throw new Error("No se grabó audio. Revisa el micrófono y el dispositivo de entrada.")
+        throw new Error("No audio was recorded. Check the microphone and input device.")
       }
 
       const audio = readFileSync(file).toString("base64")
@@ -164,7 +164,7 @@ export async function startWindowsRecording(
 
   if (!device) {
     throw new Error(
-      "No se encontró un micrófono. Instala ffmpeg y revisa Configuración › Privacidad › Micrófono.",
+      "No microphone was found. Install ffmpeg and check Settings › Privacy › Microphone.",
     )
   }
 
@@ -218,7 +218,7 @@ export async function startWindowsRecording(
 
   if (!opened.ok) {
     rmSync(file, { force: true })
-    throw new Error(`No se pudo abrir el micrófono: ${opened.error}`)
+    throw new Error(`Could not open the microphone: ${opened.error}`)
   }
 
   return createRecording(child, file)

@@ -266,7 +266,7 @@ export default Plugin.define({
     let status: StatusController | undefined
 
     const toast = (message: string, variant: "info" | "success" | "warning" | "error" = "info") => {
-      ui.toast.show({ title: "Dictado por voz", message, variant })
+      ui.toast.show({ title: "Voice dictation", message, variant })
     }
 
     const stop = () => {
@@ -299,7 +299,7 @@ export default Plugin.define({
 
         const onDone = (ok: boolean) => {
           if (!ok && current === generation) {
-            toast("Tampoco se pudo reproducir con la voz del sistema.", "error")
+            toast("The system voice could not play either.", "error")
           }
           finish()
         }
@@ -342,7 +342,7 @@ export default Plugin.define({
       try {
         const caps = (await rpc.capabilities({})) as { platform: string; engines: string[] }
         if (!["linux", "win32"].includes(caps.platform) || !caps.engines.includes("whispercpp")) {
-          toast("El servidor de OpenCode no es Windows/Linux; whisper.cpp no está disponible en él.", "error")
+          toast("The OpenCode server is not Windows/Linux; whisper.cpp is not available there.", "error")
           return false
         }
 
@@ -357,15 +357,15 @@ export default Plugin.define({
           const accepted = await ui.dialog.confirm({
             title: "whisper.cpp",
             message: tr("Falta el motor o el modelo {model}. ¿Descargarlo ahora?", { model }),
-            label: { confirm: "Descargar", cancel: "Cancelar" },
+            label: { confirm: "Download", cancel: "Cancel" },
           })
 
           if (!accepted) {
-            toast("Dictado cancelado: falta whisper.cpp. Puedes instalarlo desde Ajustes de Desktop.", "warning")
+            toast("Dictation cancelled: whisper.cpp is missing. You can install it from Desktop Settings.", "warning")
             return false
           }
 
-          toast("Descargando whisper.cpp…", "info")
+          toast("Downloading whisper.cpp…", "info")
           const install = (await rpc.whisperCppInstall({ model })) as { ok: boolean; model: string; error: string }
           if (!install.ok) {
             toast(tr("No se pudo instalar whisper.cpp: {error}", { error: install.error }), "error")
@@ -379,8 +379,8 @@ export default Plugin.define({
         if (!status.ffmpeg) {
           const accepted = await ui.dialog.confirm({
             title: "ffmpeg",
-            message: "ffmpeg es necesario para convertir el audio. ¿Instalarlo ahora?",
-            label: { confirm: "Instalar", cancel: "Cancelar" },
+            message: "ffmpeg is required to convert the audio. Install it now?",
+            label: { confirm: "Install", cancel: "Cancel" },
           })
 
           if (!accepted) {
@@ -412,7 +412,7 @@ export default Plugin.define({
         }
 
         if (!status.installed || !status.ffmpeg) {
-          toast("whisper.cpp o ffmpeg siguen sin estar listos.", "error")
+          toast("whisper.cpp or ffmpeg are still not ready.", "error")
           return false
         }
 
@@ -430,7 +430,7 @@ export default Plugin.define({
       try {
         const caps = (await rpc.capabilities({})) as { platform: string; engines: string[] }
         if (!["linux", "win32"].includes(caps.platform) || !caps.engines.includes("nemotron")) {
-          toast("El servidor de OpenCode no tiene Nemotron disponible.", "error")
+          toast("The OpenCode server does not have Nemotron available.", "error")
           return false
         }
 
@@ -441,14 +441,14 @@ export default Plugin.define({
           const accepted = await ui.dialog.confirm({
             title: "Nemotron",
             message: tr("Falta el modelo Nemotron {model}. ¿Descargarlo ahora?", { model: settings.nemotronModel }),
-            label: { confirm: "Descargar", cancel: "Cancelar" },
+            label: { confirm: "Download", cancel: "Cancel" },
           })
           if (!accepted) {
-            toast("Dictado cancelado: falta Nemotron. Puedes instalarlo desde Ajustes de Desktop.", "warning")
+            toast("Dictation cancelled: Nemotron is missing. You can install it from Desktop Settings.", "warning")
             return false
           }
 
-          toast("Descargando Nemotron…", "info")
+          toast("Downloading Nemotron…", "info")
           const install = (await rpc.nemotronInstall({ model: settings.nemotronModel })) as {
             ok: boolean
             model: string
@@ -475,8 +475,8 @@ export default Plugin.define({
         if (!ffmpeg.ffmpeg) {
           const accepted = await ui.dialog.confirm({
             title: "ffmpeg",
-            message: "ffmpeg es necesario para convertir el audio. ¿Instalarlo ahora?",
-            label: { confirm: "Instalar", cancel: "Cancelar" },
+            message: "ffmpeg is required to convert the audio. Install it now?",
+            label: { confirm: "Install", cancel: "Cancel" },
           })
           if (!accepted) {
             toast(
@@ -543,7 +543,7 @@ export default Plugin.define({
           const accepted = await ui.dialog.confirm({
             title: "ffmpeg",
             message: "ffmpeg is required for audio conversion. Install it now?",
-            label: { confirm: "Installieren", cancel: "Abbrechen" },
+            label: { confirm: "Install", cancel: "Cancel" },
           })
           if (!accepted) return false
           const install = (await rpc.whisperCppInstallFfmpeg({})) as {
@@ -605,7 +605,7 @@ export default Plugin.define({
 
       transcribing = true
       status?.setMode("transcribing")
-      toast("Transcribiendo…", "info")
+      toast("Transcribing…", "info")
 
       try {
         const captured = await current.stop()
@@ -640,7 +640,7 @@ export default Plugin.define({
 
         const text = result.text.trim()
         if (!text) {
-          toast("No se entendió el audio.", "info")
+          toast("No speech was recognized.", "info")
           return
         }
 
@@ -659,7 +659,7 @@ export default Plugin.define({
 
         if (inserted.message) toast(inserted.message + extra, "info")
         else if (extra) toast(`${tr("Dictado insertado.")}${extra}`, "info")
-        else toast("Dictado insertado.", "success")
+        else toast("Dictation inserted.", "success")
       } catch (error) {
         toast(tr("No se pudo transcribir: {error}", { error: tr(errorMessage(error)) }), "error")
       } finally {
@@ -675,7 +675,7 @@ export default Plugin.define({
       }
 
       if (transcribing) {
-        toast("Espera a que termine la transcripción.", "info")
+        toast("Wait for the transcription to finish.", "info")
         return
       }
 
@@ -683,7 +683,7 @@ export default Plugin.define({
 
       const route = ui.router.current()
       if (route.type !== "session") {
-        toast("Abre una sesión para dictar en el prompt.", "warning")
+        toast("Open a session to dictate into the prompt.", "warning")
         return
       }
 
@@ -715,7 +715,7 @@ export default Plugin.define({
 
       try {
         await sendVoiceTypingShortcut()
-        toast("Dictado de Windows abierto. Habla y el texto aparecerá en el prompt.", "info")
+        toast("Windows dictation opened. Speak and the text will appear in the prompt.", "info")
       } catch (error) {
         toast(tr("No se pudo abrir el dictado: {error}", { error: tr(errorMessage(error)) }), "error")
       }
@@ -724,29 +724,29 @@ export default Plugin.define({
     const dictate = async () => {
       if (isWin && settings.dictation === "winh") return dictateWindows()
       if (isWin || isLinux) return dictateLocal()
-      toast("El dictado de la TUI solo está disponible en Windows y Linux.", "warning")
+      toast("TUI dictation is only available on Windows and Linux.", "warning")
     }
 
     const read = async () => {
       if (busy || active) {
         stop()
-        toast("Lectura detenida.", "info")
+        toast("Reading stopped.", "info")
         return
       }
 
       if (recording) {
         cancelRecording()
-        toast("Dictado cancelado para no capturar la lectura.", "warning")
+        toast("Dictation cancelled so it does not capture the reading.", "warning")
       }
 
       if (transcribing) {
-        toast("Espera a que termine la transcripción.", "info")
+        toast("Wait for the transcription to finish.", "info")
         return
       }
 
       const route = ui.router.current()
       if (route.type !== "session") {
-        toast("Abre una sesión para leer su última respuesta.", "warning")
+        toast("Open a session to read its last response.", "warning")
         return
       }
 
@@ -769,7 +769,7 @@ export default Plugin.define({
             entry.content.some((part) => part.type === "text" && part.text.trim().length > 0),
         )
         if (!message || message.type !== "assistant") {
-          toast("No hay una respuesta para leer.", "info")
+          toast("There is no response to read.", "info")
           return
         }
 
@@ -779,7 +779,7 @@ export default Plugin.define({
           .join("\n")
         const cleaned = cleanForSpeech(text, settings.skipCode)
         if (!cleaned) {
-          toast("La última respuesta no tiene texto para leer.", "info")
+          toast("The last response has no text to read.", "info")
           return
         }
 
@@ -830,7 +830,7 @@ export default Plugin.define({
 
         if (!edgeFailed || current !== generation) return
 
-        toast("No se pudo usar Edge. Usando la voz del sistema.", "warning")
+        toast("Could not use Edge. Using the system voice.", "warning")
         await speakSystem(cleaned, current)
       } catch (error) {
         if (current === generation) {
@@ -846,12 +846,12 @@ export default Plugin.define({
 
     const togglePause = () => {
       if (!active) {
-        toast("No hay una lectura activa.", "info")
+        toast("There is no active reading.", "info")
         return
       }
 
       if (!active.pause || !active.resume) {
-        toast("Este reproductor no permite pausar; puedes detener con /leer.", "warning")
+        toast("This player cannot pause; you can stop with /leer.", "warning")
         return
       }
 
@@ -859,12 +859,12 @@ export default Plugin.define({
         active.resume()
         paused = false
         status?.setMode("reading")
-        toast("Lectura reanudada.", "info")
+        toast("Reading resumed.", "info")
       } else {
         active.pause()
         paused = true
         status?.setMode("paused")
-        toast("Lectura pausada.", "info")
+        toast("Reading paused.", "info")
       }
     }
 
@@ -885,7 +885,7 @@ export default Plugin.define({
         const options: Array<{ title: string; value: string; description?: string }> = []
 
         options.push({
-          title: "Motor de dictado",
+          title: "Dictation engine",
           value: "dictation",
           description:
             settings.dictation === "openrouter"
@@ -921,38 +921,38 @@ export default Plugin.define({
           }
           if (nemotronDictation) {
             options.push(
-              { title: "Modelo Nemotron", value: "nemotronModel", description: settings.nemotronModel },
-              { title: "Chunk de streaming", value: "chunk", description: `${settings.chunkMs} ms` },
+              { title: "Nemotron model", value: "nemotronModel", description: settings.nemotronModel },
+              { title: "Streaming chunk", value: "chunk", description: `${settings.chunkMs} ms` },
               {
-                title: "Idiomas de Nemotron",
+                title: "Nemotron languages",
                 value: "nemotronLanguages",
                 description: tr("32 locales · sin indonesio"),
               },
             )
           } else if (!cohereDictation && !openRouterDictation) {
             options.push(
-              { title: "Modelo", value: "model", description: settings.model },
+              { title: "Model", value: "model", description: settings.model },
               {
-                title: "Hilos",
+                title: "Threads",
                 value: "threads",
-                description: settings.threads && settings.threads > 0 ? String(settings.threads) : "Automático",
+                description: settings.threads && settings.threads > 0 ? String(settings.threads) : "Automatic",
               },
             )
           }
           options.push(
-            { title: "Idioma", value: "language", description: settings.language === "auto" ? "Automático" : languageLabel(settings.language) },
-            { title: "Duración máxima", value: "maxSeconds", description: `${settings.maxSeconds} s` },
-            { title: "Inserción", value: "insert", description: settings.insert },
+            { title: "Language", value: "language", description: settings.language === "auto" ? "Automatic" : languageLabel(settings.language) },
+            { title: "Maximum duration", value: "maxSeconds", description: `${settings.maxSeconds} s` },
+            { title: "Insertion", value: "insert", description: settings.insert },
           )
           if (!nemotronDictation && !cohereDictation && !openRouterDictation) {
             options.push(
               {
-                title: "Términos globales",
+                title: "Global terms",
                 value: "termsGlobal",
                 description: tr("{count} términos", { count: termCount(settings.terms) }),
               },
               {
-                title: "Términos del proyecto",
+                title: "Project terms",
                 value: "termsProject",
                 description: tr("{count} términos", { count: termCount(projectTermsValue()) }),
               },
@@ -960,49 +960,49 @@ export default Plugin.define({
           }
           if (isWin) {
             options.push({
-              title: "Micrófono",
+              title: "Microphone",
               value: "mic",
-              description: settings.micDevice || "Automático",
+              description: settings.micDevice || "Automatic",
             })
           }
         }
 
         options.push(
           {
-            title: "Idioma de la interfaz",
+            title: "Interface language",
             value: "locale",
-            description: settings.locale === "auto" ? "Automático" : settings.locale,
+            description: settings.locale === "auto" ? "Automatic" : settings.locale,
           },
-          { title: "Motor de lectura", value: "engine", description: settings.engine },
-          { title: "Idioma de lectura", value: "readLanguage", description: settings.readLanguage === "auto" ? "Automático" : languageLabel(settings.readLanguage) },
-          { title: "Voz", value: "voice", description: settings.voice },
-          { title: "Velocidad", value: "rate", description: `${settings.rate}×` },
-          { title: "Omitir código", value: "skipCode", description: settings.skipCode ? "sí" : "no" },
-          { title: "Ver texto completo al dictar", value: "paste", description: "Cómo mostrar todas las líneas" },
+          { title: "Reading engine", value: "engine", description: settings.engine },
+          { title: "Reading language", value: "readLanguage", description: settings.readLanguage === "auto" ? "Automatic" : languageLabel(settings.readLanguage) },
+          { title: "Voice", value: "voice", description: settings.voice },
+          { title: "Speed", value: "rate", description: `${settings.rate}×` },
+          { title: "Skip code", value: "skipCode", description: settings.skipCode ? "yes" : "no" },
+          { title: "Show full dictation text", value: "paste", description: "How to show all the lines" },
         )
 
         if (localDictation) {
           if (nemotronDictation) {
             options.push(
-              { title: "Comprobar Nemotron", value: "nemotronStatus", description: "Runtime y modelo" },
-              { title: "Instalar Nemotron", value: "nemotronInstall", description: "Descargar el modelo GGUF" },
+              { title: "Check Nemotron", value: "nemotronStatus", description: "Runtime and model" },
+              { title: "Install Nemotron", value: "nemotronInstall", description: "Download the GGUF model" },
             )
           } else if (!cohereDictation && !openRouterDictation) {
             options.push(
-              { title: "Comprobar whisper.cpp", value: "status", description: "Motor, modelo y ffmpeg" },
-              { title: "Instalar whisper.cpp", value: "install", description: "Descargar el motor/modelo" },
+              { title: "Check whisper.cpp", value: "status", description: "Engine, model and ffmpeg" },
+              { title: "Install whisper.cpp", value: "install", description: "Download the engine/model" },
             )
           }
-          options.push({ title: "Instalar ffmpeg", value: "ffmpeg", description: "Conversión de audio" })
+          options.push({ title: "Install ffmpeg", value: "ffmpeg", description: "Audio conversion" })
         }
 
         options.push(
-          { title: "Restablecer", value: "reset", description: "Valores de opencode.jsonc" },
-          { title: "Salir", value: "done" },
+          { title: "Reset", value: "reset", description: "Values from opencode.jsonc" },
+          { title: "Exit", value: "done" },
         )
 
         const choice = await ui.dialog.select({
-          title: "Ajustes de dictado por voz",
+          title: "Voice dictation settings",
           options,
         })
 
@@ -1010,7 +1010,7 @@ export default Plugin.define({
 
         if (choice === "dictation") {
           const value = await ui.dialog.select({
-            title: "Motor de dictado",
+            title: "Dictation engine",
             current: settings.dictation,
             options: [
               ...(isWin ? [{ title: "Windows Voice Typing (Win+H)", value: "winh" }] : []),
@@ -1036,12 +1036,12 @@ export default Plugin.define({
 
         if (choice === "nemotronModel") {
           const value = await ui.dialog.select({
-            title: "Modelo Nemotron",
+            title: "Nemotron model",
             current: settings.nemotronModel,
             options: [
-              { title: "Q8_0", value: "q8_0", description: "751 MB · máxima precisión" },
-              { title: "Q5_K_M", value: "q5_k_m", description: "560 MB · equilibrado" },
-              { title: "Q4_K_M", value: "q4_k_m", description: "496 MB · más rápido" },
+              { title: "Q8_0", value: "q8_0", description: "751 MB · highest accuracy" },
+              { title: "Q5_K_M", value: "q5_k_m", description: "560 MB · balanced" },
+              { title: "Q4_K_M", value: "q4_k_m", description: "496 MB · fastest" },
             ],
           })
           if (value) {
@@ -1055,7 +1055,7 @@ export default Plugin.define({
 
         if (choice === "chunk") {
           const value = await ui.dialog.select({
-            title: "Chunk de streaming",
+            title: "Streaming chunk",
             current: String(settings.chunkMs),
             options: [
               { title: "240 ms", value: "240" },
@@ -1073,9 +1073,9 @@ export default Plugin.define({
 
         if (choice === "nemotronLanguages") {
           await ui.dialog.alert({
-            title: "Idiomas de Nemotron",
+            title: "Nemotron languages",
             message:
-              "Nemotron cubre 32 locales y no incluye indonesio. Para indonesio usa whisper.cpp o WhisperX.",
+              "Nemotron covers 32 locales and does not include Indonesian. For Indonesian, use whisper.cpp or WhisperX.",
           })
           continue
         }
@@ -1134,9 +1134,9 @@ export default Plugin.define({
             await ui.dialog.alert({
               title: "Nemotron",
               message: [
-                `Modelo: ${status.model}`,
-                `Instalado: ${status.installed ? "sí" : "no"}`,
-                `Runtime: ${status.runtime ? "sí" : "no"}`,
+                `Model: ${status.model}`,
+                `Installed: ${status.installed ? "yes" : "no"}`,
+                `Runtime: ${status.runtime ? "yes" : "no"}`,
                 `Backend: ${status.backend || "—"}`,
                 `Error: ${status.error || "—"}`,
               ].join("\n"),
@@ -1151,11 +1151,11 @@ export default Plugin.define({
           const accepted = await ui.dialog.confirm({
             title: "Nemotron",
             message: tr("¿Descargar el modelo Nemotron {model}?", { model: settings.nemotronModel }),
-            label: { confirm: "Descargar", cancel: "Cancelar" },
+            label: { confirm: "Download", cancel: "Cancel" },
           })
           if (!accepted) continue
 
-          toast("Descargando Nemotron…", "info")
+          toast("Downloading Nemotron…", "info")
           try {
             const result = (await rpc.nemotronInstall({ model: settings.nemotronModel })) as {
               ok: boolean
@@ -1188,15 +1188,15 @@ export default Plugin.define({
           }
 
           if (devices.length === 0) {
-            toast("No se encontró ningún micrófono.", "warning")
+            toast("No microphone was found.", "warning")
             continue
           }
 
           const value = await ui.dialog.select({
-            title: "Micrófono",
+            title: "Microphone",
             current: settings.micDevice,
             options: [
-              { title: "Automático", value: "" },
+              { title: "Automatic", value: "" },
               ...devices.map((device) => ({ title: device, value: device })),
             ],
           })
@@ -1210,16 +1210,16 @@ export default Plugin.define({
 
         if (choice === "model") {
           const value = await ui.dialog.select({
-            title: "Modelo whisper.cpp",
+            title: "whisper.cpp model",
             current: settings.model,
             options: [
-              { title: "base-q5_1", value: "base-q5_1", description: "57 MB · recomendado" },
-              { title: "small-q5_1", value: "small-q5_1", description: "180 MB · más preciso" },
-              { title: "medium-q5_0", value: "medium-q5_0", description: "514 MB · más preciso" },
+              { title: "base-q5_1", value: "base-q5_1", description: "57 MB · recommended" },
+              { title: "small-q5_1", value: "small-q5_1", description: "180 MB · more accurate" },
+              { title: "medium-q5_0", value: "medium-q5_0", description: "514 MB · more accurate" },
               {
                 title: "large-v3-turbo-q5_0",
                 value: "large-v3-turbo-q5_0",
-                description: "547 MB · máxima precisión",
+                description: "547 MB · highest accuracy",
               },
             ],
           })
@@ -1239,10 +1239,10 @@ export default Plugin.define({
               ? NEMOTRON_LANGUAGES
               : SPEECH_LANGUAGES
           const value = await ui.dialog.select({
-            title: "Idioma del dictado",
+            title: "Dictation language",
             current: settings.language,
             options: [
-              { title: "Automático", value: "auto" },
+              { title: "Automatic", value: "auto" },
               ...list.map((language) => ({
                 title: language.native,
                 value: language.code,
@@ -1260,8 +1260,8 @@ export default Plugin.define({
 
         if (choice === "termsGlobal") {
           const value = await ui.dialog.prompt({
-            title: "Términos globales",
-            description: "Nombres de funciones, flags, rutas y productos separados por comas.",
+            title: "Global terms",
+            description: "Function names, flags, paths and product names separated by commas.",
             placeholder: "opencode, whisper.cpp, Nemotron, --max-tokens",
             value: settings.terms,
           })
@@ -1276,12 +1276,12 @@ export default Plugin.define({
         if (choice === "termsProject") {
           const key = projectTermsKey()
           if (!key) {
-            toast("Abre una sesión para editar el glosario del proyecto.", "warning")
+            toast("Open a session to edit the project glossary.", "warning")
             continue
           }
           const value = await ui.dialog.prompt({
-            title: "Términos del proyecto",
-            description: "Nombres de funciones, flags, rutas y productos separados por comas.",
+            title: "Project terms",
+            description: "Function names, flags, paths and product names separated by commas.",
             placeholder: "opencode, whisper.cpp, Nemotron, --max-tokens",
             value: projectTermsValue(),
           })
@@ -1295,10 +1295,10 @@ export default Plugin.define({
 
         if (choice === "readLanguage") {
           const value = await ui.dialog.select({
-            title: "Idioma de lectura",
+            title: "Reading language",
             current: settings.readLanguage,
             options: [
-              { title: "Automático", value: "auto" },
+              { title: "Automatic", value: "auto" },
               ...SPEECH_LANGUAGES.map((language) => ({
                 title: language.native,
                 value: language.code,
@@ -1317,10 +1317,10 @@ export default Plugin.define({
 
         if (choice === "threads") {
           const value = await ui.dialog.select({
-            title: "Hilos de whisper.cpp",
+            title: "whisper.cpp threads",
             current: String(settings.threads),
             options: [
-              { title: "Automático", value: "0", description: "80 % de las CPU, máximo 16" },
+              { title: "Automatic", value: "0", description: "80% of CPUs, max 16" },
               { title: "2", value: "2" },
               { title: "4", value: "4" },
               { title: "6", value: "6" },
@@ -1341,7 +1341,7 @@ export default Plugin.define({
 
         if (choice === "maxSeconds") {
           const value = await ui.dialog.select({
-            title: "Duración máxima de grabación",
+            title: "Maximum recording duration",
             current: String(settings.maxSeconds),
             options: [
               { title: "30 seconds", value: "30" },
@@ -1361,13 +1361,13 @@ export default Plugin.define({
 
         if (choice === "insert") {
           const value = await ui.dialog.select({
-            title: "Cómo insertar el texto",
+            title: "How to insert the text",
             current: settings.insert,
             options: [
-              { title: "Automático", value: "auto", description: "appendPrompt → xdotool/portapapeles" },
-              { title: "Escribir", value: "type", description: "xdotool/wtype" },
-              { title: "Portapapeles", value: "clipboard", description: "Copia y no pega automáticamente" },
-              { title: "appendPrompt", value: "append", description: "Solo si la TUI lo expone" },
+              { title: "Automatic", value: "auto", description: "appendPrompt → xdotool/portapapeles" },
+              { title: "Type", value: "type", description: "xdotool/wtype" },
+              { title: "Clipboard", value: "clipboard", description: "Copies without pasting automatically" },
+              { title: "appendPrompt", value: "append", description: "Only if the TUI exposes it" },
             ],
           })
           if (value) {
@@ -1380,7 +1380,7 @@ export default Plugin.define({
 
         if (choice === "locale") {
           const value = await ui.dialog.select({
-            title: "Idioma de la interfaz",
+            title: "Interface language",
             current: settings.locale,
             options: [
               { title: "Español", value: "es" },
@@ -1399,7 +1399,7 @@ export default Plugin.define({
             try {
               await rpc.setUiLocale({ locale: value })
             } catch {
-              toast("No se pudo guardar el idioma compartido.", "warning")
+              toast("Could not save the shared language.", "warning")
             }
           }
           continue
@@ -1407,11 +1407,11 @@ export default Plugin.define({
 
         if (choice === "engine") {
           const value = await ui.dialog.select({
-            title: "Motor de lectura",
+            title: "Reading engine",
             current: settings.engine,
             options: [
               { title: "Edge (online)", value: "edge" },
-              { title: "Sistema (offline)", value: "system" },
+              { title: "System (offline)", value: "system" },
             ],
           })
           if (value) {
@@ -1442,7 +1442,7 @@ export default Plugin.define({
           }
 
           const value = await ui.dialog.select({
-            title: "Voz de lectura",
+            title: "Reading voice",
             current: settings.voice,
             options: voices.map((voice) => ({
               title: voice.label,
@@ -1460,7 +1460,7 @@ export default Plugin.define({
 
         if (choice === "rate") {
           const value = await ui.dialog.select({
-            title: "Velocidad de lectura",
+            title: "Reading speed",
             current: String(settings.rate),
             options: [
               { title: "0,8×", value: "0.8" },
@@ -1479,9 +1479,9 @@ export default Plugin.define({
 
         if (choice === "skipCode") {
           const value = await ui.dialog.confirm({
-            title: "Omitir bloques de código",
-            message: "¿Omitir el código al leer en voz alta?",
-            label: { confirm: "Sí", cancel: "No" },
+            title: "Skip code blocks",
+            message: "Skip code when reading aloud?",
+            label: { confirm: "Yes", cancel: "No" },
           })
           if (value !== undefined) {
             await updateSettings((draft) => {
@@ -1493,17 +1493,17 @@ export default Plugin.define({
 
         if (choice === "paste") {
           await ui.dialog.alert({
-            title: "Ver texto completo al dictar",
+            title: "Show full dictation text",
             message: [
-              "La TUI compacta los pegados largos como «pegó N líneas».",
-              "Para ver y corregir todo el texto, añade esto a tu cli.json:",
+              "The TUI compacts long pastes as “pasted N lines”.",
+              "To see and correct the full text, add this to your cli.json:",
               "",
               '{ "prompt": { "paste": "full" } }',
               "",
               tr("Archivo: {path}", { path: cliPath }),
               "",
-              "Si no existe, créalo con ese contenido. Se recarga en vivo.",
-              "El plugin no modifica ese archivo.",
+              "If it does not exist, create it with that content. It reloads live.",
+              "The plugin does not modify that file.",
             ].join("\n"),
           })
           continue
@@ -1538,11 +1538,11 @@ export default Plugin.define({
           const accepted = await ui.dialog.confirm({
             title: "whisper.cpp",
             message: tr("¿Descargar el modelo {model} y el motor?", { model: settings.model }),
-            label: { confirm: "Descargar", cancel: "Cancelar" },
+            label: { confirm: "Download", cancel: "Cancel" },
           })
           if (!accepted) continue
 
-          toast("Descargando whisper.cpp…", "info")
+          toast("Downloading whisper.cpp…", "info")
           try {
             const result = (await rpc.whisperCppInstall({ model: settings.model })) as {
               ok: boolean
@@ -1564,8 +1564,8 @@ export default Plugin.define({
         if (choice === "ffmpeg") {
           const accepted = await ui.dialog.confirm({
             title: "ffmpeg",
-            message: "ffmpeg es necesario para convertir el audio. ¿Instalarlo ahora?",
-            label: { confirm: "Instalar", cancel: "Cancelar" },
+            message: "ffmpeg is required to convert the audio. Install it now?",
+            label: { confirm: "Install", cancel: "Cancel" },
           })
           if (!accepted) continue
 
@@ -1576,7 +1576,7 @@ export default Plugin.define({
               command: string
             }
             if (result.ok) {
-              toast("ffmpeg instalado.", "success")
+              toast("ffmpeg installed.", "success")
             } else {
               const command = result.command ? ` ${result.command}` : ""
               toast(tr("No se pudo instalar ffmpeg: {error}.{command}", { error: result.error, command }), "error")
@@ -1589,9 +1589,9 @@ export default Plugin.define({
 
         if (choice === "reset") {
           const accepted = await ui.dialog.confirm({
-            title: "Restablecer ajustes",
-            message: "¿Volver a los valores de opencode.jsonc?",
-            label: { confirm: "Restablecer", cancel: "Cancelar" },
+            title: "Reset settings",
+            message: "Return to the opencode.jsonc values?",
+            label: { confirm: "Reset", cancel: "Cancel" },
           })
           if (!accepted) continue
 
@@ -1602,7 +1602,7 @@ export default Plugin.define({
           preparedNemotron = false
           preparedCohere = false
           preparedOpenRouter = false
-          toast("Ajustes restablecidos.", "success")
+          toast("Settings reset.", "success")
         }
       }
     }
