@@ -153,7 +153,7 @@ function createRecording(child: ChildProcess, file: string): WindowsRecording {
 export async function startWindowsRecording(
   options: { maxSeconds?: number; device?: string; ffmpeg?: string } = {},
 ): Promise<WindowsRecording> {
-  const maxSeconds = clampSeconds(options.maxSeconds ?? 60)
+  const maxSeconds = clampSeconds(options.maxSeconds ?? 600)
   const ffmpeg = options.ffmpeg || "ffmpeg"
   let device = options.device?.trim() ?? ""
 
