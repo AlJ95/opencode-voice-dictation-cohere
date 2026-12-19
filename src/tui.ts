@@ -719,8 +719,8 @@ export default Plugin.define({
       if (active) stop()
 
       const route = ui.router.current()
-      if (route.type !== "session") {
-        toast("Open a session to dictate into the prompt.", "warning")
+      if (route.type !== "home" && route.type !== "session") {
+        toast("Open a session or the home prompt to dictate.", "warning")
         return
       }
 
