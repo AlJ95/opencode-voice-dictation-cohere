@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { createPrivateTempDir, removePrivateTempDir, writePrivateFile } from "../temp.js"
 
 const DEFAULT_PYTHON = "~/peopleby/voice_to_text/api_voice/demo/whisperx-env/bin/python"
 
@@ -43,23 +43,22 @@ function toWslPath(path: string): string {
 }
 
 function spawnWorker(python: string, model: string): ChildProcess {
+  const executable = python.startsWith("~/") ? join(homedir(), python.slice(2)) : python
   const env = { ...process.env, WHISPER_MODEL: model, WHISPER_DEVICE: "cuda" }
-
-  // Inside `bash -lc`, a quoted `~` does not expand. Use $HOME instead.
-  const pythonArg = python.startsWith("~/") ? `"$HOME/${python.slice(2)}"` : `"${python}"`
-  const command = `${pythonArg} "${toWslPath(workerPath())}"`
+  const worker = toWslPath(workerPath())
 
   if (process.platform === "win32") {
-    return spawn("wsl.exe", ["-d", "Ubuntu-22.04", "-e", "bash", "-lc", command], {
+    return spawn("wsl.exe", ["-d", "Ubuntu-22.04", "-e", toWslPath(executable), worker], {
       env,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
     })
   }
 
-  return spawn("bash", ["-lc", command], {
+  return spawn(executable, [workerPath()], {
     env,
     stdio: ["pipe", "pipe", "pipe"],
+    windowsHide: true,
   })
 }
 
@@ -223,16 +222,14 @@ export class WhisperEngine {
     }
     await this.readyPromise
 
-    const dir = join(tmpdir(), "opencode-voice-dictation")
-    mkdirSync(dir, { recursive: true })
+    const dir = createPrivateTempDir()
     const extension = input.mime.includes("webm") ? "webm" : "wav"
     const file = join(dir, `whisper-${randomUUID()}.${extension}`)
-    writeFileSync(file, Buffer.from(input.audio, "base64"))
-
     const id = randomUUID()
     const path = toWslPath(file)
 
     try {
+      writePrivateFile(file, Buffer.from(input.audio, "base64"))
       return await new Promise<WhisperResult>((resolve, reject) => {
         const timer = setTimeout(() => {
           this.waiters.delete(id)
@@ -251,11 +248,7 @@ export class WhisperEngine {
         )
       })
     } finally {
-      try {
-        rmSync(file, { force: true })
-      } catch {
-        // Best effort.
-      }
+      removePrivateTempDir(dir)
     }
   }
 

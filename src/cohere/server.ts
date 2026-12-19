@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
-import { homedir, tmpdir } from "node:os"
+import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { createPrivateTempDir, removePrivateTempDir, writePrivateFile } from "../temp.js"
 
 export const COHERE_MODEL = "CohereLabs/cohere-transcribe-2.0-nano"
 
@@ -227,14 +227,13 @@ export class CohereEngine {
       await this.readyPromise
     }
 
-    const dir = join(tmpdir(), "opencode-voice-dictation")
-    mkdirSync(dir, { recursive: true })
+    const dir = createPrivateTempDir()
     const extension = input.mime.includes("webm") ? "webm" : "wav"
     const source = join(dir, `cohere-${randomUUID()}.${extension}`)
-    writeFileSync(source, Buffer.from(input.audio, "base64"))
     const id = randomUUID()
 
     try {
+      writePrivateFile(source, Buffer.from(input.audio, "base64"))
       return await new Promise<CohereResult>((resolve, reject) => {
         const timer = setTimeout(() => {
           this.waiters.delete(id)
@@ -251,7 +250,7 @@ export class CohereEngine {
         )
       })
     } finally {
-      rmSync(source, { force: true })
+      removePrivateTempDir(dir)
     }
   }
 

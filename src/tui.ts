@@ -7,6 +7,7 @@ import { speakSapi } from "./sapi-speech.js"
 import { playMp3Base64 as playMp3Windows } from "./tui/player.js"
 import { insertIntoPrompt } from "./tui/insert.js"
 import { openRouterStatus, transcribeOpenRouter } from "./tui/openrouter.js"
+import { openAiServerStatus, transcribeOpenAiServer } from "./tui/openai.js"
 import { startLinuxRecording, type LinuxRecording } from "./tui/linux/dictation.js"
 import { listWindowsMicrophones, startWindowsRecording, type WindowsRecording } from "./tui/windows/dictation.js"
 import { playMp3Base64 as playMp3Linux, speakLinux } from "./tui/linux/playback.js"
@@ -69,6 +70,8 @@ type TuiSettings = {
   threads: number
   nemotronModel: string
   chunkMs: number
+  serverUrl: string
+  serverModel: string
 }
 
 type Active = {
@@ -136,7 +139,7 @@ export default Plugin.define({
       readLanguage: optionString("readLanguage", "auto"),
       terms: optionString("terms", ""),
       projectTerms: {},
-      dictation: ["winh", "whispercpp", "nemotron", "cohere", "openrouter"].includes(
+      dictation: ["winh", "whispercpp", "nemotron", "cohere", "openrouter", "server"].includes(
         optionString("dictation", process.platform === "win32" ? "winh" : "whispercpp"),
       )
         ? optionString("dictation", process.platform === "win32" ? "winh" : "whispercpp")
@@ -149,6 +152,8 @@ export default Plugin.define({
         ? optionString("nemotronModel", "q5_k_m")
         : "q5_k_m",
       chunkMs: Math.max(80, Math.min(2000, Math.round(optionNumber("chunkMs", 240)))),
+      serverUrl: optionString("serverUrl", process.env.VOICE_SERVER_URL || ""),
+      serverModel: optionString("serverModel", process.env.VOICE_SERVER_MODEL || "cohere-transcribe-2.0-nano"),
     }
 
     const [settings, updateSettings] = context.storage.store<TuiSettings>("settings", { initial })
@@ -261,6 +266,7 @@ export default Plugin.define({
     let preparedNemotron = false
     let preparedCohere = false
     let preparedOpenRouter = false
+    let preparedServer = false
     let ffmpegCommand = "ffmpeg"
     let pasteHintShown = false
     let status: StatusController | undefined
@@ -598,6 +604,31 @@ export default Plugin.define({
       }
     }
 
+    const ensureServer = async (): Promise<boolean> => {
+      if (preparedServer) return true
+
+      const status = openAiServerStatus({ url: settings.serverUrl, model: settings.serverModel })
+      if (!status.configured) {
+        toast("Configure the OpenAI-compatible server URL and model in Voice settings.", "error")
+        return false
+      }
+
+      if (isWin) {
+        const ffmpeg = (await rpc.whisperCppStatus({ model: settings.model })) as {
+          ffmpeg: boolean
+          ffmpegPath: string
+        }
+        if (ffmpeg.ffmpegPath) ffmpegCommand = ffmpeg.ffmpegPath
+        if (!ffmpeg.ffmpeg) {
+          toast("ffmpeg is required for Windows dictation. Install it and try again.", "error")
+          return false
+        }
+      }
+
+      preparedServer = true
+      return true
+    }
+
     const stopLocal = async () => {
       const current = recording
       recording = undefined
@@ -615,7 +646,13 @@ export default Plugin.define({
               mime: captured.mime,
               language: settings.language,
             })
-          : settings.dictation === "cohere"
+          : settings.dictation === "server"
+            ? await transcribeOpenAiServer(
+                context,
+                { url: settings.serverUrl, model: settings.serverModel },
+                { audio: captured.audio, mime: captured.mime, language: settings.language },
+              )
+            : settings.dictation === "cohere"
             ? await rpc.cohereTranscribe({
                 audio: captured.audio,
                 mime: captured.mime,
@@ -689,6 +726,8 @@ export default Plugin.define({
 
       if (settings.dictation === "openrouter") {
         if (!(await ensureOpenRouter())) return
+      } else if (settings.dictation === "server") {
+        if (!(await ensureServer())) return
       } else if (settings.dictation === "cohere") {
         if (!(await ensureCohere())) return
       } else if (settings.dictation === "nemotron") {
@@ -889,8 +928,10 @@ export default Plugin.define({
           value: "dictation",
           description:
             settings.dictation === "openrouter"
-              ? "OpenRouter · cohere/transcribe-2-nano (cloud)"
-              : settings.dictation === "cohere"
+              ? "OpenRouter · cohere/transcribe-2-nano (cloud, private only)"
+              : settings.dictation === "server"
+                ? "OpenAI-compatible server (internal)"
+                : settings.dictation === "cohere"
                 ? "Cohere Transcribe 2 Nano (BF16, local)"
                 : settings.dictation === "nemotron"
                 ? "Nemotron Streaming (local)"
@@ -903,8 +944,16 @@ export default Plugin.define({
         const nemotronDictation = isWin || isLinux ? settings.dictation === "nemotron" : false
         const cohereDictation = isLinux && settings.dictation === "cohere"
         const openRouterDictation = (isWin || isLinux) && settings.dictation === "openrouter"
+        const serverDictation = (isWin || isLinux) && settings.dictation === "server"
 
         if (localDictation) {
+          if (serverDictation) {
+            options.push(
+              { title: "Server URL", value: "serverUrl", description: settings.serverUrl || "Not configured" },
+              { title: "Server model", value: "serverModel", description: settings.serverModel },
+              { title: "Check server configuration", value: "serverStatus", description: "Validate URL and credentials" },
+            )
+          }
           if (openRouterDictation) {
             options.push({
               title: "Check OpenRouter",
@@ -929,7 +978,7 @@ export default Plugin.define({
                 description: tr("32 locales · sin indonesio"),
               },
             )
-          } else if (!cohereDictation && !openRouterDictation) {
+          } else if (!cohereDictation && !openRouterDictation && !serverDictation) {
             options.push(
               { title: "Model", value: "model", description: settings.model },
               {
@@ -944,7 +993,7 @@ export default Plugin.define({
             { title: "Maximum duration", value: "maxSeconds", description: `${settings.maxSeconds} s` },
             { title: "Insertion", value: "insert", description: settings.insert },
           )
-          if (!nemotronDictation && !cohereDictation && !openRouterDictation) {
+          if (!nemotronDictation && !cohereDictation && !openRouterDictation && !serverDictation) {
             options.push(
               {
                 title: "Global terms",
@@ -987,7 +1036,7 @@ export default Plugin.define({
               { title: "Check Nemotron", value: "nemotronStatus", description: "Runtime and model" },
               { title: "Install Nemotron", value: "nemotronInstall", description: "Download the GGUF model" },
             )
-          } else if (!cohereDictation && !openRouterDictation) {
+          } else if (!cohereDictation && !openRouterDictation && !serverDictation) {
             options.push(
               { title: "Check whisper.cpp", value: "status", description: "Engine, model and ffmpeg" },
               { title: "Install whisper.cpp", value: "install", description: "Download the engine/model" },
@@ -1018,7 +1067,10 @@ export default Plugin.define({
               { title: "Nemotron Streaming (local)", value: "nemotron" },
               ...(isLinux ? [{ title: "Cohere Transcribe 2 Nano (BF16)", value: "cohere" }] : []),
               ...(isWin || isLinux
-                ? [{ title: "OpenRouter · cohere/transcribe-2-nano (cloud)", value: "openrouter" }]
+                ? [{ title: "OpenAI-compatible server (internal)", value: "server" }]
+                : []),
+              ...(isWin || isLinux
+                ? [{ title: "OpenRouter · cohere/transcribe-2-nano (cloud, private only)", value: "openrouter" }]
                 : []),
             ],
           })
@@ -1030,6 +1082,7 @@ export default Plugin.define({
             preparedNemotron = false
             preparedCohere = false
             preparedOpenRouter = false
+            preparedServer = false
           }
           continue
         }
@@ -1076,6 +1129,39 @@ export default Plugin.define({
             title: "Nemotron languages",
             message:
               "Nemotron covers 32 locales and does not include Indonesian. For Indonesian, use whisper.cpp or WhisperX.",
+          })
+          continue
+        }
+
+        if (choice === "serverUrl" || choice === "serverModel") {
+          const value = await ui.dialog.prompt({
+            title: choice === "serverUrl" ? "OpenAI-compatible server URL" : "Server model",
+            description:
+              choice === "serverUrl"
+                ? "Base URL or full /v1/audio/transcriptions endpoint. Credentials use VOICE_SERVER_API_KEY."
+                : "Model identifier expected by your server.",
+            value: choice === "serverUrl" ? settings.serverUrl : settings.serverModel,
+          })
+          if (value !== undefined) {
+            await updateSettings((draft) => {
+              if (choice === "serverUrl") draft.serverUrl = value.trim()
+              else draft.serverModel = value.trim()
+            })
+            preparedServer = false
+          }
+          continue
+        }
+
+        if (choice === "serverStatus") {
+          const status = openAiServerStatus({ url: settings.serverUrl, model: settings.serverModel })
+          await ui.dialog.alert({
+            title: "OpenAI-compatible server",
+            message: [
+              `Configured: ${status.configured ? "yes" : "no"}`,
+              `URL: ${status.url || "—"}`,
+              `Model: ${status.model || "—"}`,
+              `API key from environment: ${status.apiKeyConfigured ? "yes" : "no (optional)"}`,
+            ].join("\n"),
           })
           continue
         }
@@ -1233,7 +1319,7 @@ export default Plugin.define({
         }
 
         if (choice === "language") {
-          const list = cohereDictation || openRouterDictation
+          const list = cohereDictation || openRouterDictation || serverDictation
             ? COHERE_LANGUAGES
             : nemotronDictation
               ? NEMOTRON_LANGUAGES
@@ -1602,6 +1688,7 @@ export default Plugin.define({
           preparedNemotron = false
           preparedCohere = false
           preparedOpenRouter = false
+          preparedServer = false
           toast("Settings reset.", "success")
         }
       }
