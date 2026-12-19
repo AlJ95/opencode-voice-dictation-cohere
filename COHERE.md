@@ -66,6 +66,24 @@ The maximum recording duration is 600 seconds. Use `/ajustes-voz` to select
 The transcribed text is inserted into the prompt for review; it is not sent
 automatically.
 
+## OpenRouter cloud engine
+
+Select **OpenRouter · cohere/transcribe-2-nano (cloud)** in `/ajustes-voz` to
+use the OpenRouter Speech-to-Text API instead of local inference.
+
+- Model: `cohere/transcribe-2-nano`
+- Endpoint: `https://openrouter.ai/api/v1/audio/transcriptions`
+- The plugin uses `OPENROUTER_API_KEY` when set. Otherwise it reads the active
+  OpenRouter credential from OpenCode's credential store read-only; the key is
+  never written to the plugin configuration or logs.
+- Audio is sent to OpenRouter and its selected provider. Usage and cost are
+  returned by the API and may be billed per audio second.
+- Provider timeouts and file-size limits can be shorter than the local 600-second
+  recording limit. Use the local Cohere BF16 engine for long recordings.
+
+To use the cloud engine in `opencode.json`, set `"dictation": "openrouter"`.
+The local BF16 engine remains available as `"dictation": "cohere"`.
+
 ## Licenses
 
 - Original plugin code: **MIT**, Copyright (c) 2026 Fran Carlos. See

@@ -6,6 +6,7 @@ import { chunkForSpeech, cleanForSpeech } from "./speech-text.js"
 import { speakSapi } from "./sapi-speech.js"
 import { playMp3Base64 as playMp3Windows } from "./tui/player.js"
 import { insertIntoPrompt } from "./tui/insert.js"
+import { openRouterStatus, transcribeOpenRouter } from "./tui/openrouter.js"
 import { startLinuxRecording, type LinuxRecording } from "./tui/linux/dictation.js"
 import { listWindowsMicrophones, startWindowsRecording, type WindowsRecording } from "./tui/windows/dictation.js"
 import { playMp3Base64 as playMp3Linux, speakLinux } from "./tui/linux/playback.js"
@@ -135,7 +136,7 @@ export default Plugin.define({
       readLanguage: optionString("readLanguage", "auto"),
       terms: optionString("terms", ""),
       projectTerms: {},
-      dictation: ["winh", "whispercpp", "nemotron", "cohere"].includes(
+      dictation: ["winh", "whispercpp", "nemotron", "cohere", "openrouter"].includes(
         optionString("dictation", process.platform === "win32" ? "winh" : "whispercpp"),
       )
         ? optionString("dictation", process.platform === "win32" ? "winh" : "whispercpp")
@@ -259,6 +260,7 @@ export default Plugin.define({
     let prepared = false
     let preparedNemotron = false
     let preparedCohere = false
+    let preparedOpenRouter = false
     let ffmpegCommand = "ffmpeg"
     let pasteHintShown = false
     let status: StatusController | undefined
@@ -563,6 +565,39 @@ export default Plugin.define({
       }
     }
 
+    const ensureOpenRouter = async (): Promise<boolean> => {
+      if (preparedOpenRouter) return true
+
+      try {
+        const status = await openRouterStatus(context)
+        if (!status.configured) {
+          toast(
+            "OpenRouter API key is not configured. Connect OpenRouter in OpenCode or set OPENROUTER_API_KEY.",
+            "error",
+          )
+          return false
+        }
+
+        if (isWin) {
+          const ffmpeg = (await rpc.whisperCppStatus({ model: settings.model })) as {
+            ffmpeg: boolean
+            ffmpegPath: string
+          }
+          if (ffmpeg.ffmpegPath) ffmpegCommand = ffmpeg.ffmpegPath
+          if (!ffmpeg.ffmpeg) {
+            toast("ffmpeg is required for Windows dictation. Install it and try again.", "error")
+            return false
+          }
+        }
+
+        preparedOpenRouter = true
+        return true
+      } catch (error) {
+        toast(tr("Could not check OpenRouter: {error}", { error: tr(errorMessage(error)) }), "error")
+        return false
+      }
+    }
+
     const stopLocal = async () => {
       const current = recording
       recording = undefined
@@ -574,14 +609,20 @@ export default Plugin.define({
 
       try {
         const captured = await current.stop()
-        const result = (settings.dictation === "cohere"
-          ? await rpc.cohereTranscribe({
+        const result = (settings.dictation === "openrouter"
+          ? await transcribeOpenRouter(context, {
               audio: captured.audio,
               mime: captured.mime,
               language: settings.language,
-              transcriptMode: "clean",
             })
-          : settings.dictation === "nemotron"
+          : settings.dictation === "cohere"
+            ? await rpc.cohereTranscribe({
+                audio: captured.audio,
+                mime: captured.mime,
+                language: settings.language,
+                transcriptMode: "clean",
+              })
+            : settings.dictation === "nemotron"
             ? await rpc.nemotronTranscribe({
                 audio: captured.audio,
                 mime: captured.mime,
@@ -646,7 +687,9 @@ export default Plugin.define({
         return
       }
 
-      if (settings.dictation === "cohere") {
+      if (settings.dictation === "openrouter") {
+        if (!(await ensureOpenRouter())) return
+      } else if (settings.dictation === "cohere") {
         if (!(await ensureCohere())) return
       } else if (settings.dictation === "nemotron") {
         if (!(await ensureNemotron())) return
@@ -845,9 +888,11 @@ export default Plugin.define({
           title: "Motor de dictado",
           value: "dictation",
           description:
-            settings.dictation === "cohere"
-              ? "Cohere Transcribe 2 Nano (BF16, local)"
-              : settings.dictation === "nemotron"
+            settings.dictation === "openrouter"
+              ? "OpenRouter · cohere/transcribe-2-nano (cloud)"
+              : settings.dictation === "cohere"
+                ? "Cohere Transcribe 2 Nano (BF16, local)"
+                : settings.dictation === "nemotron"
                 ? "Nemotron Streaming (local)"
                 : settings.dictation === "whispercpp"
                   ? "whisper.cpp (local)"
@@ -857,8 +902,16 @@ export default Plugin.define({
         const localDictation = isWin ? settings.dictation !== "winh" : true
         const nemotronDictation = isWin || isLinux ? settings.dictation === "nemotron" : false
         const cohereDictation = isLinux && settings.dictation === "cohere"
+        const openRouterDictation = (isWin || isLinux) && settings.dictation === "openrouter"
 
         if (localDictation) {
+          if (openRouterDictation) {
+            options.push({
+              title: "Check OpenRouter",
+              value: "openRouterStatus",
+              description: "cohere/transcribe-2-nano · cloud",
+            })
+          }
           if (cohereDictation) {
             options.push({
               title: "Check Cohere BF16",
@@ -876,7 +929,7 @@ export default Plugin.define({
                 description: tr("32 locales · sin indonesio"),
               },
             )
-          } else if (!cohereDictation) {
+          } else if (!cohereDictation && !openRouterDictation) {
             options.push(
               { title: "Modelo", value: "model", description: settings.model },
               {
@@ -891,7 +944,7 @@ export default Plugin.define({
             { title: "Duración máxima", value: "maxSeconds", description: `${settings.maxSeconds} s` },
             { title: "Inserción", value: "insert", description: settings.insert },
           )
-          if (!nemotronDictation && !cohereDictation) {
+          if (!nemotronDictation && !cohereDictation && !openRouterDictation) {
             options.push(
               {
                 title: "Términos globales",
@@ -934,7 +987,7 @@ export default Plugin.define({
               { title: "Comprobar Nemotron", value: "nemotronStatus", description: "Runtime y modelo" },
               { title: "Instalar Nemotron", value: "nemotronInstall", description: "Descargar el modelo GGUF" },
             )
-          } else if (!cohereDictation) {
+          } else if (!cohereDictation && !openRouterDictation) {
             options.push(
               { title: "Comprobar whisper.cpp", value: "status", description: "Motor, modelo y ffmpeg" },
               { title: "Instalar whisper.cpp", value: "install", description: "Descargar el motor/modelo" },
@@ -964,6 +1017,9 @@ export default Plugin.define({
               { title: "whisper.cpp (local)", value: "whispercpp" },
               { title: "Nemotron Streaming (local)", value: "nemotron" },
               ...(isLinux ? [{ title: "Cohere Transcribe 2 Nano (BF16)", value: "cohere" }] : []),
+              ...(isWin || isLinux
+                ? [{ title: "OpenRouter · cohere/transcribe-2-nano (cloud)", value: "openrouter" }]
+                : []),
             ],
           })
           if (value) {
@@ -973,6 +1029,7 @@ export default Plugin.define({
             prepared = false
             preparedNemotron = false
             preparedCohere = false
+            preparedOpenRouter = false
           }
           continue
         }
@@ -1020,6 +1077,23 @@ export default Plugin.define({
             message:
               "Nemotron cubre 32 locales y no incluye indonesio. Para indonesio usa whisper.cpp o WhisperX.",
           })
+          continue
+        }
+
+        if (choice === "openRouterStatus") {
+          try {
+            const status = await openRouterStatus(context)
+            await ui.dialog.alert({
+              title: "OpenRouter",
+              message: [
+                `Model: ${status.model}`,
+                `Configured: ${status.configured ? "yes" : "no"}`,
+                `Credential source: ${status.source}`,
+              ].join("\n"),
+            })
+          } catch (error) {
+            toast(tr("Could not check OpenRouter: {error}", { error: tr(errorMessage(error)) }), "error")
+          }
           continue
         }
 
@@ -1159,7 +1233,7 @@ export default Plugin.define({
         }
 
         if (choice === "language") {
-          const list = cohereDictation
+          const list = cohereDictation || openRouterDictation
             ? COHERE_LANGUAGES
             : nemotronDictation
               ? NEMOTRON_LANGUAGES
@@ -1527,6 +1601,7 @@ export default Plugin.define({
           prepared = false
           preparedNemotron = false
           preparedCohere = false
+          preparedOpenRouter = false
           toast("Ajustes restablecidos.", "success")
         }
       }

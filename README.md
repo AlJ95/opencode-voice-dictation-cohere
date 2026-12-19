@@ -1,5 +1,6 @@
 > **Modified fork:** This repository extends `evious/opencode-voice-dictation`
-> with a Cohere Transcribe 2 Nano BF16 engine. Original code is Copyright
+> with a Cohere Transcribe 2 Nano BF16 engine and an OpenRouter cloud option.
+> Original code is Copyright
 > (c) 2026 Fran Carlos and is distributed under the MIT License. See
 > `NOTICE`, `LICENSE`, and `COHERE.md` for attribution, setup, and licenses.
 >

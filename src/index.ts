@@ -110,7 +110,7 @@ export default Plugin.define({
       }),
       speechLanguages: async (input) => {
         const { engine } = input as { engine: string }
-        if (engine === "cohere") return COHERE_LANGUAGES
+        if (engine === "cohere" || engine === "openrouter") return COHERE_LANGUAGES
         if (engine !== "nemotron") return SPEECH_LANGUAGES
 
         // The runtime knows the exact set shipped by the loaded GGUF. Until a
